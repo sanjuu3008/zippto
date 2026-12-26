@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Top Navigation Bar CSS (Fixed top padding so header is 100% visible)
+# Midnight Indigo + Top Navigation Bar CSS
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
@@ -96,16 +96,6 @@ st.markdown("""
         font-size: 1.6rem !important;
         font-weight: 800 !important;
     }
-    .verdict-strip {
-        background: rgba(16, 185, 129, 0.08);
-        border: 1px solid rgba(16, 185, 129, 0.35);
-        border-left: 5px solid #10b981;
-        border-radius: 10px;
-        padding: 10px 16px;
-        margin: 12px 0 14px 0;
-        color: #e2e8f0;
-        font-size: 0.88rem;
-    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -140,7 +130,7 @@ orders["hour_band"] = orders["hour"].apply(get_hour_band)
 st.markdown("""
 <div class="top-navbar">
     <div>
-        <div class="brand-title">🦉 ZIPPTO NIGHT OWL </div>
+        <div class="brand-title">🦉 ZIPPTO NIGHT OWL · ANALYTICS COMMAND</div>
         <div class="brand-sub">Late-Night Unit Economics (00:00–04:00 IST) & Randomized Free-Delivery Readout</div>
     </div>
     <div class="status-pill">● 316,981 CLEANED ORDERS · 4 CITIES</div>
@@ -161,7 +151,7 @@ nav_page = st.radio(
     label_visibility="collapsed"
 )
 
-# --- INLINE FILTER RIBBON (City, Hour Band, Week, Experiment Group, Window) ---
+# --- INLINE FILTER RIBBON ---
 with st.expander("🎛️ Global Filters (City, Hour Band, Week, Experiment Group)", expanded=True):
     f1, f2, f3, f4, f5 = st.columns([1.0, 1.3, 1.3, 1.2, 1.1])
     with f1:
@@ -217,14 +207,10 @@ k4.metric("CM / Order", f"₹{cm_per_order:.2f}", "Negative" if cm_per_order < 0
 k5.metric("Repeat Rate (2+)", f"{repeat_rate:.1f}%", "Night: 85.7%")
 k6.metric("On-Time SLA %", f"{on_time:.1f}%", "Night: 80.3%")
 
+st.markdown("<br>", unsafe_allow_html=True)
+
 # --- PAGE ROUTING ---
 if nav_page == "📊 Executive Overview":
-    st.markdown("""
-    <div class="verdict-strip">
-        <b>Key Takeaway:</b> Night orders lose <b>-₹21.52/order</b> (-₹24.36 post-refund); free delivery decayed to <b>0.0% lift by Week 8</b> with no daytime halo → <b>End fee waiver & pause Hyderabad/Gurugram nights.</b>
-    </div>
-    """, unsafe_allow_html=True)
-
     c_left, c_right = st.columns(2)
     with c_left:
         city_comp = df.groupby(["city", "period"], as_index=False).agg(cm=("cm_before_refund", "mean"))
@@ -234,7 +220,7 @@ if nav_page == "📊 Executive Overview":
             title="Contribution Margin / Order (₹): Night vs. Day by City",
             text_auto=".1f"
         )
-        fig_city.update_layout(**PLOT_LAYOUT, height=390)
+        fig_city.update_layout(**PLOT_LAYOUT, height=410)
         st.plotly_chart(fig_city, use_container_width=True)
 
     with c_right:
@@ -246,7 +232,7 @@ if nav_page == "📊 Executive Overview":
             labels={"post_launch_week": "Post-Launch Week", "orders_per_user": "Night Orders / User"}
         )
         fig_nov.update_traces(line=dict(width=3), marker=dict(size=8))
-        fig_nov.update_layout(**PLOT_LAYOUT, height=390)
+        fig_nov.update_layout(**PLOT_LAYOUT, height=410)
         st.plotly_chart(fig_nov, use_container_width=True)
 
 elif nav_page == "📉 Unit Economics & Waterfall":
