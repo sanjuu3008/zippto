@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Full-Width Segmented Nav Bar CSS (Zero Empty Space)
+# Midnight Indigo + Full-Width Equal-Split Nav Bar CSS
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
@@ -57,42 +57,41 @@ st.markdown("""
         font-weight: 700;
         white-space: nowrap;
     }
-    /* Full-width equal-split nav bar with zero empty space */
-    div[data-testid="stRadio"] {
-        width: 100% !important;
-    }
-    div[data-testid="stRadio"] > div {
-        background-color: #111827;
-        border: 1px solid #1f2937;
-        padding: 5px;
-        border-radius: 12px;
-        gap: 6px !important;
+    /* Target role="radiogroup" directly so the 4 tabs fill 100% width with zero empty space */
+    div[role="radiogroup"] {
+        background-color: #111827 !important;
+        border: 1px solid #1f2937 !important;
+        padding: 5px !important;
+        border-radius: 12px !important;
         display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
         width: 100% !important;
+        gap: 6px !important;
     }
-    div[data-testid="stRadio"] label > div:first-child {
-        display: none !important;
-    }
-    div[data-testid="stRadio"] label {
-        flex: 1 1 0% !important;
+    div[role="radiogroup"] > label {
+        flex: 1 1 25% !important;
+        display: flex !important;
         justify-content: center !important;
+        align-items: center !important;
         text-align: center !important;
-        background-color: transparent;
+        background-color: transparent !important;
         padding: 9px 12px !important;
-        margin: 0px !important;
-        border-radius: 8px;
+        margin: 0 !important;
+        border-radius: 8px !important;
         color: #9ca3af !important;
         font-weight: 600 !important;
         font-size: 0.92rem !important;
+        cursor: pointer !important;
     }
-    div[data-testid="stRadio"] label > div:last-child {
-        width: 100%;
-        text-align: center;
+    /* Hide the round radio button circle */
+    div[role="radiogroup"] > label > div:first-of-type {
+        display: none !important;
     }
-    div[data-testid="stRadio"] label:has(input:checked) {
+    div[role="radiogroup"] > label:has(input:checked) {
         background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.45);
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.45) !important;
     }
     div[data-testid="stMetric"] {
         background: linear-gradient(160deg, #111827 0%, #0f172a 100%);
@@ -391,3 +390,4 @@ elif nav_page == "🔮 Forecast & AI SQL Chat":
             st.dataframe(out_df, use_container_width=True, hide_index=True)
         except Exception as e:
             st.error(f"Query Error: {e}")
+
