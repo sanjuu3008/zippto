@@ -6,105 +6,105 @@ import plotly.graph_objects as go
 import duckdb
 
 st.set_page_config(
-    page_title="Zippto Night Owl | Executive Command Center",
-    page_icon="🦉",
+    page_title="Zippto Night Owl | CFO & Growth Analytics",
+    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Dark "Night Owl" Executive Theme CSS
+# Clean Light "Editorial FinTech" CSS
 st.markdown("""
 <style>
     .stApp {
-        background-color: #0b1120;
-        color: #f1f5f9;
+        background-color: #f8fafc;
+        color: #0f172a;
     }
     section[data-testid="stSidebar"] {
-        background-color: #0f172a;
-        border-right: 1px solid #1e293b;
+        background-color: #ffffff;
+        border-right: 1px solid #e2e8f0;
     }
     .block-container {
         padding-top: 1.4rem;
         padding-bottom: 2rem;
     }
     div[data-testid="stMetric"] {
-        background: linear-gradient(145deg, #131c31 0%, #0f172a 100%);
-        border: 1px solid #26334d;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-top: 3px solid #2563eb;
         padding: 16px 18px;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     div[data-testid="stMetric"] label {
-        color: #94a3b8 !important;
-        font-size: 0.82rem !important;
-        font-weight: 600 !important;
+        color: #64748b !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
     }
     div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
-        color: #f8fafc !important;
+        color: #0f172a !important;
         font-size: 1.65rem !important;
-        font-weight: 700 !important;
+        font-weight: 800 !important;
     }
-    .hero-banner {
-        background: linear-gradient(135deg, #172033 0%, #1e1b4b 55%, #0f172a 100%);
-        border: 1px solid #312e81;
-        border-left: 6px solid #f59e0b;
-        border-radius: 14px;
-        padding: 20px 24px;
-        margin-bottom: 1.4rem;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    .exec-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 6px solid #059669;
+        border-radius: 10px;
+        padding: 18px 22px;
+        margin-bottom: 1.3rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .hero-badge {
+    .exec-tag {
         display: inline-block;
-        background: rgba(245, 158, 11, 0.18);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        font-size: 0.75rem;
+        background-color: #ecfdf5;
+        color: #047857;
+        font-size: 0.74rem;
         font-weight: 700;
         padding: 3px 10px;
-        border-radius: 999px;
-        letter-spacing: 0.05em;
-        margin-bottom: 8px;
+        border-radius: 6px;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
     }
-    .hero-title {
-        color: #ffffff;
-        font-size: 1.25rem;
+    .exec-title {
+        color: #0f172a;
+        font-size: 1.2rem;
         font-weight: 700;
         margin: 0 0 6px 0;
     }
-    .hero-sub {
-        color: #cbd5e1;
-        font-size: 0.94rem;
-        line-height: 1.5;
+    .exec-body {
+        color: #475569;
+        font-size: 0.93rem;
+        line-height: 1.55;
         margin: 0;
     }
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #0f172a;
-        padding: 6px;
+        gap: 6px;
+        background-color: #e2e8f0;
+        padding: 5px;
         border-radius: 10px;
-        border: 1px solid #1e293b;
     }
     .stTabs [data-baseweb="tab"] {
-        border-radius: 8px;
-        color: #94a3b8;
+        border-radius: 7px;
+        color: #475569;
         font-weight: 600;
         padding: 8px 16px;
     }
     .stTabs [aria-selected="true"] {
-        background-color: #1e293b !important;
-        color: #fbbf24 !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 </style>
 """, unsafe_allow_html=True)
 
 PLOT_LAYOUT = dict(
-    paper_bgcolor="rgba(15, 23, 42, 0.65)",
-    plot_bgcolor="rgba(15, 23, 42, 0.0)",
-    font=dict(color="#e2e8f0", family="Inter, sans-serif"),
-    xaxis=dict(gridcolor="#1e293b", zerolinecolor="#334155"),
-    yaxis=dict(gridcolor="#1e293b", zerolinecolor="#334155"),
+    paper_bgcolor="#ffffff",
+    plot_bgcolor="#ffffff",
+    font=dict(color="#1e293b", family="Inter, sans-serif"),
+    xaxis=dict(gridcolor="#f1f5f9", zerolinecolor="#cbd5e1"),
+    yaxis=dict(gridcolor="#f1f5f9", zerolinecolor="#cbd5e1"),
     margin=dict(t=52, b=30, l=20, r=20)
 )
 
@@ -127,8 +127,8 @@ def get_hour_band(h):
 orders["hour_band"] = orders["hour"].apply(get_hour_band)
 
 # --- SIDEBAR ---
-st.sidebar.markdown("## 🦉 Zippto Night Owl")
-st.sidebar.caption("00:00–04:00 IST Profitability & A/B Readout")
+st.sidebar.markdown("## 📊 Zippto Night Owl")
+st.sidebar.caption("Unit Economics & Experiment Board")
 st.sidebar.markdown("---")
 
 scope = st.sidebar.radio(
@@ -169,19 +169,19 @@ df = orders[
 if scope == "Since Launch (Weeks 9–16)":
     df = df[df["since_launch"]]
 
-# --- HERO SECTION ---
+# --- HERO VERDICT ---
 st.markdown("""
-<div class="hero-banner">
-    <div class="hero-badge">CFO DECISION BRIEF · NIGHT OWL UNIT ECONOMICS</div>
-    <div class="hero-title">Recommendation: End Free-Delivery Subsidy & Pause Hyderabad / Gurugram Nights</div>
-    <p class="hero-sub">
-        Late-night orders lose <b>-₹21.52/order</b> (-₹24.36 post-refund) due to ₹58 rider payouts and ₹2,300/store-night fixed costs.
-        Free delivery drove a <b>+14.85%</b> order lift that decayed to <b>0.0% by Week 8</b>, burned <b>₹24.60 extra margin/order</b>, and generated <b>no daytime habit halo</b>.
+<div class="exec-card">
+    <div class="exec-tag">EXECUTIVE RECOMMENDATION · CFO & GROWTH READOUT</div>
+    <div class="exec-title">Discontinue Free-Delivery Waiver; Pause Hyderabad & Gurugram Night Operations</div>
+    <p class="exec-body">
+        Night orders lose <b>-₹21.52/order</b> (-₹24.36 post-refund) due to ₹58 rider costs and ₹2,300/store-night fixed overhead.
+        Free delivery drove a <b>+14.85%</b> order lift that decayed to <b>0.0% by Week 8</b>, burned <b>₹24.60 extra margin/order</b>, and created <b>no daytime halo</b>.
     </p>
 </div>
 """, unsafe_allow_html=True)
 
-# --- KPI CARDS ---
+# --- KPI ROW ---
 total_orders = len(df)
 net_gmv = df["net_gmv"].sum()
 aov = df["gmv"].mean() if total_orders > 0 else 0.0
@@ -205,10 +205,10 @@ var_cm = (df[rev_col] - df["rider_cost_per_order"] - df["packaging_cost"]).sum()
 cm_per_order = (var_cm - total_fixed_store) / total_orders if total_orders > 0 else 0.0
 
 c1, c2, c3, c4, c5, c6 = st.columns(6)
-c1.metric("Delivered Orders", f"{total_orders:,}", f"{len(cities)} Cities Active")
+c1.metric("Delivered Orders", f"{total_orders:,}", f"{len(cities)} Cities Selected")
 c2.metric("Net GMV", f"₹{net_gmv/1e6:.2f}M", f"Refund Rate: {refund_rate:.2f}%")
 c3.metric("Avg Order Value", f"₹{aov:.2f}", "Night ₹475 vs Day ₹575")
-c4.metric("CM / Order", f"₹{cm_per_order:.2f}", "Margin Negative" if cm_per_order < 0 else "Margin Positive", delta_color="inverse" if cm_per_order < 0 else "normal")
+c4.metric("CM / Order", f"₹{cm_per_order:.2f}", "Loss-Making" if cm_per_order < 0 else "Profitable", delta_color="inverse" if cm_per_order < 0 else "normal")
 c5.metric("Repeat Rate (2+)", f"{repeat_rate:.1f}%", "Night Core: 85.7%")
 c6.metric("On-Time SLA %", f"{on_time:.1f}%", "Night 80.3% vs Day 66.6%")
 
@@ -245,10 +245,10 @@ with tab1:
                 textposition="outside",
                 y=[avg_gmv_n, -avg_disc_n, -cogs_n, deliv_n, -rider_n, -pkg_n, -store_n, final_cm_n],
                 text=[f"₹{v:.1f}" for v in [avg_gmv_n, -avg_disc_n, -cogs_n, deliv_n, -rider_n, -pkg_n, -store_n, final_cm_n]],
-                connector={"line": {"color": "#475569"}},
-                decreasing={"marker": {"color": "#f43f5e"}},
-                increasing={"marker": {"color": "#10b981"}},
-                totals={"marker": {"color": "#f59e0b"}}
+                connector={"line": {"color": "#94a3b8"}},
+                decreasing={"marker": {"color": "#e11d48"}},
+                increasing={"marker": {"color": "#059669"}},
+                totals={"marker": {"color": "#1e293b"}}
             ))
             fig_wf.update_layout(**PLOT_LAYOUT, title="Night Order Contribution Margin Waterfall (₹ / Order)", height=420)
             st.plotly_chart(fig_wf, use_container_width=True)
@@ -259,7 +259,7 @@ with tab1:
         city_comp = df.groupby(["city", "period"], as_index=False).agg(cm=(cm_col, "mean"))
         fig_city = px.bar(
             city_comp, x="city", y="cm", color="period", barmode="group",
-            color_discrete_map={"Night": "#f43f5e", "Day": "#10b981"},
+            color_discrete_map={"Night": "#e11d48", "Day": "#059669"},
             title="Contribution Margin / Order (₹): Night vs. Day by City",
             text_auto=".1f"
         )
@@ -271,7 +271,7 @@ with tab1:
         hr_df = df.groupby("hour", as_index=False).agg(orders=("order_id", "count"), avg_cm=(cm_col, "mean"))
         fig_hr = px.bar(
             hr_df, x="hour", y="avg_cm", color="avg_cm",
-            color_continuous_scale=["#f43f5e", "#f59e0b", "#10b981"],
+            color_continuous_scale=["#e11d48", "#f59e0b", "#059669"],
             title="24-Hour Profitability Curve (CM / Order by IST Hour)",
             labels={"hour": "Hour of Day (IST)", "avg_cm": "CM / Order (₹)"}
         )
@@ -313,7 +313,7 @@ with tab2:
         fig_nov = px.line(
             weekly_exp, x="post_launch_week", y="orders_per_user", color="experiment_group",
             markers=True,
-            color_discrete_map={"free_delivery": "#38bdf8", "control": "#94a3b8"},
+            color_discrete_map={"free_delivery": "#2563eb", "control": "#64748b"},
             title="Novelty Decay: Night Orders / User Across Post-Launch Weeks 1–8",
             labels={"post_launch_week": "Post-Launch Week", "orders_per_user": "Night Orders / User"}
         )
@@ -326,7 +326,7 @@ with tab2:
         city_exp = night_since_all.groupby(["city", "experiment_group"], as_index=False).agg(avg_cm=(cm_col, "mean"))
         fig_ce = px.bar(
             city_exp, x="city", y="avg_cm", color="experiment_group", barmode="group",
-            color_discrete_map={"free_delivery": "#38bdf8", "control": "#64748b"},
+            color_discrete_map={"free_delivery": "#2563eb", "control": "#94a3b8"},
             title="Night CM / Order by City & Experiment Group",
             text_auto=".1f"
         )
