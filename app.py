@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import duckdb
 
 st.set_page_config(
-    page_title="Zippto Night Owl | Executive Command Center",
+    page_title="Zippto Night Owl: Late-Night Profitability & Free-Delivery Experiment Analysis",
     page_icon="🦉",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -37,7 +37,7 @@ st.markdown("""
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
     .brand-title {
-        font-size: 1.25rem;
+        font-size: 1.22rem;
         font-weight: 800;
         color: #ffffff;
         letter-spacing: -0.01em;
@@ -55,6 +55,7 @@ st.markdown("""
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 700;
+        white-space: nowrap;
     }
     div[data-testid="stRadio"] > div {
         background-color: #111827;
@@ -130,8 +131,8 @@ orders["hour_band"] = orders["hour"].apply(get_hour_band)
 st.markdown("""
 <div class="top-navbar">
     <div>
-        <div class="brand-title">🦉 ZIPPTO NIGHT OWL · ANALYTICS COMMAND</div>
-        <div class="brand-sub">Late-Night Unit Economics (00:00–04:00 IST) & Randomized Free-Delivery Readout</div>
+        <div class="brand-title">🦉 Zippto Night Owl: Late-Night Profitability & Free-Delivery Experiment Analysis</div>
+        <div class="brand-sub">00:00–04:00 IST Unit Economics, Store-Level Margins & Randomized Controlled Trial Readout</div>
     </div>
     <div class="status-pill">● 316,981 CLEANED ORDERS · 4 CITIES</div>
 </div>
