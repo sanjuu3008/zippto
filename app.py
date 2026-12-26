@@ -145,7 +145,7 @@ orders["hour_band"] = orders["hour"].apply(get_hour_band)
 st.markdown("""
 <div class="top-navbar">
     <div>
-        <div class="brand-title">🦉 ZIPPTO NIGHT OWL · ANALYTICS COMMAND</div>
+        <div class="brand-title">🦉 ZIPPTO NIGHT OWL </div>
         <div class="brand-sub">Late-Night Unit Economics (00:00–04:00 IST) & Randomized Free-Delivery Readout</div>
     </div>
     <div class="status-pill">● 316,981 CLEANED ORDERS · 4 CITIES</div>
