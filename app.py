@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Compact Top Navigation Bar CSS
+# Midnight Indigo + Full-Width Segmented Nav Bar CSS (Zero Empty Space)
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
@@ -57,32 +57,42 @@ st.markdown("""
         font-weight: 700;
         white-space: nowrap;
     }
-    /* Compact Segmented Nav Bar with No Spaces & No Radio Dots */
+    /* Full-width equal-split nav bar with zero empty space */
+    div[data-testid="stRadio"] {
+        width: 100% !important;
+    }
     div[data-testid="stRadio"] > div {
         background-color: #111827;
         border: 1px solid #1f2937;
-        padding: 4px;
-        border-radius: 10px;
-        gap: 0px !important;
-        display: inline-flex;
-        width: fit-content;
+        padding: 5px;
+        border-radius: 12px;
+        gap: 6px !important;
+        display: flex !important;
+        width: 100% !important;
     }
     div[data-testid="stRadio"] label > div:first-child {
         display: none !important;
     }
     div[data-testid="stRadio"] label {
+        flex: 1 1 0% !important;
+        justify-content: center !important;
+        text-align: center !important;
         background-color: transparent;
-        padding: 7px 16px;
+        padding: 9px 12px !important;
         margin: 0px !important;
-        border-radius: 7px;
+        border-radius: 8px;
         color: #9ca3af !important;
         font-weight: 600 !important;
-        font-size: 0.9rem !important;
+        font-size: 0.92rem !important;
+    }
+    div[data-testid="stRadio"] label > div:last-child {
+        width: 100%;
+        text-align: center;
     }
     div[data-testid="stRadio"] label:has(input:checked) {
         background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.45);
     }
     div[data-testid="stMetric"] {
         background: linear-gradient(160deg, #111827 0%, #0f172a 100%);
@@ -145,7 +155,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- COMPACT TOP HORIZONTAL NAVIGATION BAR ---
+# --- FULL-WIDTH EQUAL-SPLIT NAVIGATION BAR ---
 nav_page = st.radio(
     "Navigation",
     [
