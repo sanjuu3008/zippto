@@ -12,26 +12,24 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Top Navigation Bar CSS
+# Midnight Indigo + Top Navigation Bar CSS (Fixed top padding so header is 100% visible)
 st.markdown("""
 <style>
-    /* Hide default sidebar toggle for clean top-nav experience */
     [data-testid="collapsedControl"] { display: none; }
     .stApp {
         background-color: #090d16;
         color: #f8fafc;
     }
     .block-container {
-        padding-top: 1.1rem;
+        padding-top: 3.2rem;
         padding-bottom: 2.2rem;
         max-width: 1440px;
     }
-    /* Top Brand Bar */
     .top-navbar {
         background: linear-gradient(90deg, #111827 0%, #1e1b4b 50%, #111827 100%);
         border: 1px solid #312e81;
         border-radius: 14px;
-        padding: 14px 22px;
+        padding: 16px 22px;
         margin-bottom: 14px;
         display: flex;
         justify-content: space-between;
@@ -58,7 +56,6 @@ st.markdown("""
         font-size: 0.78rem;
         font-weight: 700;
     }
-    /* Top Horizontal Radio Nav */
     div[data-testid="stRadio"] > div {
         background-color: #111827;
         border: 1px solid #1f2937;
@@ -73,14 +70,12 @@ st.markdown("""
         border-radius: 8px;
         color: #9ca3af !important;
         font-weight: 600 !important;
-        transition: all 0.2s ease;
     }
     div[data-testid="stRadio"] label:has(input:checked) {
         background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
         color: #ffffff !important;
         box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
     }
-    /* KPI Cards */
     div[data-testid="stMetric"] {
         background: linear-gradient(160deg, #111827 0%, #0f172a 100%);
         border: 1px solid #1e293b;
@@ -106,10 +101,10 @@ st.markdown("""
         border: 1px solid rgba(16, 185, 129, 0.35);
         border-left: 5px solid #10b981;
         border-radius: 10px;
-        padding: 12px 18px;
-        margin: 12px 0 16px 0;
+        padding: 10px 16px;
+        margin: 12px 0 14px 0;
         color: #e2e8f0;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -166,9 +161,9 @@ nav_page = st.radio(
     label_visibility="collapsed"
 )
 
-# --- INLINE FILTER RIBBON ---
-with st.expander("🎛️ Global Filters (City, Hour Band, Time Window, Experiment Group)", expanded=True):
-    f1, f2, f3, f4, f5 = st.columns([1.2, 1.4, 1.4, 1.1, 1.1])
+# --- INLINE FILTER RIBBON (City, Hour Band, Week, Experiment Group, Window) ---
+with st.expander("🎛️ Global Filters (City, Hour Band, Week, Experiment Group)", expanded=True):
+    f1, f2, f3, f4, f5 = st.columns([1.0, 1.3, 1.3, 1.2, 1.1])
     with f1:
         scope = st.selectbox("Window", ["Since Launch (W9–16)", "All 16 Weeks"], index=0)
     with f2:
@@ -178,15 +173,15 @@ with st.expander("🎛️ Global Filters (City, Hour Band, Time Window, Experime
         all_bands = ["00:00–03:59 (Night)", "04:00–11:59 (Morning)", "12:00–17:59 (Afternoon)", "18:00–23:59 (Evening)"]
         bands = st.multiselect("Hour Bands", all_bands, default=all_bands)
     with f4:
-        exp_groups = st.multiselect("Experiment Arm", ["free_delivery", "control"], default=["free_delivery", "control"])
+        avail_weeks = sorted(orders[orders["since_launch"]]["week_num"].unique()) if scope == "Since Launch (W9–16)" else sorted(orders["week_num"].unique())
+        sel_weeks = st.multiselect("Weeks", avail_weeks, default=avail_weeks)
     with f5:
-        rev_basis = st.selectbox("Margin Basis", ["Gross Rev", "Net of Refunds"], index=0)
-
-use_net_rev = rev_basis == "Net of Refunds"
+        exp_groups = st.multiselect("Experiment Arm", ["free_delivery", "control"], default=["free_delivery", "control"])
 
 df = orders[
     (orders["city"].isin(cities)) &
     (orders["hour_band"].isin(bands)) &
+    (orders["week_num"].isin(sel_weeks)) &
     (orders["experiment_group"].isin(exp_groups))
 ].copy()
 
@@ -203,14 +198,15 @@ cust_counts = df.groupby("customer_id").size()
 repeat_rate = (cust_counts >= 2).mean() * 100 if len(cust_counts) > 0 else 0.0
 
 sn_filt = store_nights[store_nights["city"].isin(cities)].copy()
+sn_filt["week_num"] = ((sn_filt["order_date"] - pd.Timestamp("2026-08-03")).dt.days // 7) + 1
+sn_filt = sn_filt[sn_filt["week_num"].isin(sel_weeks)]
+
 if "00:00–03:59 (Night)" in bands and len(exp_groups) == 2 and scope == "Since Launch (W9–16)":
     total_fixed_store = sn_filt["night_store_cost"].sum()
 else:
     total_fixed_store = df["night_store_cost"].sum()
 
-rev_col = "net_revenue_after_refund" if use_net_rev else "net_revenue_gross"
-cm_col = "cm_after_refund" if use_net_rev else "cm_before_refund"
-var_cm = (df[rev_col] - df["rider_cost_per_order"] - df["packaging_cost"]).sum()
+var_cm = (df["net_revenue_gross"] - df["rider_cost_per_order"] - df["packaging_cost"]).sum()
 cm_per_order = (var_cm - total_fixed_store) / total_orders if total_orders > 0 else 0.0
 
 k1, k2, k3, k4, k5, k6 = st.columns(6)
@@ -225,13 +221,13 @@ k6.metric("On-Time SLA %", f"{on_time:.1f}%", "Night: 80.3%")
 if nav_page == "📊 Executive Overview":
     st.markdown("""
     <div class="verdict-strip">
-        <b>CFO Decision Summary:</b> Discontinue the night free-delivery waiver immediately (-₹24.60 extra margin burn/order, 0.0% lift by Week 8, no daytime halo) and pause 00:00–04:00 operations in <b>Hyderabad (-₹52.14/order)</b> and <b>Gurugram (-₹50.65/order)</b> while retaining <b>Bengaluru (-₹1.77)</b> and <b>Mumbai (-₹9.41)</b> with a ₹599 MOV threshold.
+        <b>Key Takeaway:</b> Night orders lose <b>-₹21.52/order</b> (-₹24.36 post-refund); free delivery decayed to <b>0.0% lift by Week 8</b> with no daytime halo → <b>End fee waiver & pause Hyderabad/Gurugram nights.</b>
     </div>
     """, unsafe_allow_html=True)
 
     c_left, c_right = st.columns(2)
     with c_left:
-        city_comp = df.groupby(["city", "period"], as_index=False).agg(cm=(cm_col, "mean"))
+        city_comp = df.groupby(["city", "period"], as_index=False).agg(cm=("cm_before_refund", "mean"))
         fig_city = px.bar(
             city_comp, x="city", y="cm", color="period", barmode="group",
             color_discrete_map={"Night": "#fb7185", "Day": "#10b981"},
@@ -285,7 +281,7 @@ elif nav_page == "📉 Unit Economics & Waterfall":
             st.info("Include '00:00–03:59 (Night)' in the Hour Bands filter to view the Night Waterfall.")
 
     with w2:
-        hr_df = df.groupby("hour", as_index=False).agg(orders=("order_id", "count"), avg_cm=(cm_col, "mean"))
+        hr_df = df.groupby("hour", as_index=False).agg(orders=("order_id", "count"), avg_cm=("cm_before_refund", "mean"))
         fig_hr = px.bar(
             hr_df, x="hour", y="avg_cm", color="avg_cm",
             color_continuous_scale=["#fb7185", "#818cf8", "#10b981"],
@@ -303,7 +299,7 @@ elif nav_page == "📉 Unit Economics & Waterfall":
         store_cost=("night_store_cost", "sum")
     )
     night_tmp = night_df.copy()
-    night_tmp["var_profit"] = night_tmp[rev_col] - night_tmp["rider_cost_per_order"] - night_tmp["packaging_cost"]
+    night_tmp["var_profit"] = night_tmp["net_revenue_gross"] - night_tmp["rider_cost_per_order"] - night_tmp["packaging_cost"]
     st_var = night_tmp.groupby("store_id", as_index=False)["var_profit"].sum()
     sn_store = sn_store.merge(st_var, on="store_id", how="left").fillna({"var_profit": 0.0})
     sn_store["net_cm"] = sn_store["var_profit"] - sn_store["store_cost"]
@@ -334,7 +330,7 @@ elif nav_page == "🧪 Free-Delivery Experiment":
 
     with col_e2:
         night_since_all = orders[orders["since_launch"] & orders["is_night"] & orders["city"].isin(cities)]
-        city_exp = night_since_all.groupby(["city", "experiment_group"], as_index=False).agg(avg_cm=(cm_col, "mean"))
+        city_exp = night_since_all.groupby(["city", "experiment_group"], as_index=False).agg(avg_cm=("cm_before_refund", "mean"))
         fig_ce = px.bar(
             city_exp, x="city", y="avg_cm", color="experiment_group", barmode="group",
             color_discrete_map={"free_delivery": "#818cf8", "control": "#34d399"},
