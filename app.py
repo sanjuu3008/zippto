@@ -152,22 +152,38 @@ nav_page = st.radio(
     label_visibility="collapsed"
 )
 
-# --- INLINE FILTER RIBBON ---
-with st.expander("🎛️ Global Filters (City, Hour Band, Week, Experiment Group)", expanded=True):
-    f1, f2, f3, f4, f5 = st.columns([1.0, 1.3, 1.3, 1.2, 1.1])
+# --- UNIFORM DROPDOWN FILTER BUTTONS ---
+with st.expander("🎛️ Global Filters (Window, City, Hour Band, Week, Experiment Arm)", expanded=True):
+    f1, f2, f3, f4, f5 = st.columns(5)
     with f1:
         scope = st.selectbox("Window", ["Since Launch (W9–16)", "All 16 Weeks"], index=0)
     with f2:
         all_cities = sorted(orders["city"].unique())
-        cities = st.multiselect("Cities", all_cities, default=all_cities)
+        sel_city = st.selectbox("City", ["All Cities"] + all_cities, index=0)
     with f3:
         all_bands = ["00:00–03:59 (Night)", "04:00–11:59 (Morning)", "12:00–17:59 (Afternoon)", "18:00–23:59 (Evening)"]
-        bands = st.multiselect("Hour Bands", all_bands, default=all_bands)
+        sel_band = st.selectbox("Hour Band", ["All Hour Bands", "Night Only (00:00–03:59)", "Day Only (04:00–23:59)"] + all_bands, index=0)
     with f4:
         avail_weeks = sorted(orders[orders["since_launch"]]["week_num"].unique()) if scope == "Since Launch (W9–16)" else sorted(orders["week_num"].unique())
-        sel_weeks = st.multiselect("Weeks", avail_weeks, default=avail_weeks)
+        week_labels = ["All Weeks"] + [f"Week {w}" for w in avail_weeks]
+        sel_week_label = st.selectbox("Week", week_labels, index=0)
     with f5:
-        exp_groups = st.multiselect("Experiment Arm", ["free_delivery", "control"], default=["free_delivery", "control"])
+        sel_exp = st.selectbox("Experiment Arm", ["All Arms (Both)", "free_delivery", "control"], index=0)
+
+# Map dropdown selections to filter lists
+cities = all_cities if sel_city == "All Cities" else [sel_city]
+
+if sel_band == "All Hour Bands":
+    bands = all_bands
+elif sel_band == "Night Only (00:00–03:59)":
+    bands = ["00:00–03:59 (Night)"]
+elif sel_band == "Day Only (04:00–23:59)":
+    bands = ["04:00–11:59 (Morning)", "12:00–17:59 (Afternoon)", "18:00–23:59 (Evening)"]
+else:
+    bands = [sel_band]
+
+sel_weeks = avail_weeks if sel_week_label == "All Weeks" else [int(sel_week_label.replace("Week ", ""))]
+exp_groups = ["free_delivery", "control"] if sel_exp == "All Arms (Both)" else [sel_exp]
 
 df = orders[
     (orders["city"].isin(cities)) &
@@ -201,7 +217,7 @@ var_cm = (df["net_revenue_gross"] - df["rider_cost_per_order"] - df["packaging_c
 cm_per_order = (var_cm - total_fixed_store) / total_orders if total_orders > 0 else 0.0
 
 k1, k2, k3, k4, k5, k6 = st.columns(6)
-k1.metric("Delivered Orders", f"{total_orders:,}", f"{len(cities)} Cities")
+k1.metric("Delivered Orders", f"{total_orders:,}", sel_city)
 k2.metric("Net GMV", f"₹{net_gmv/1e6:.2f}M", f"Refund: {refund_rate:.2f}%")
 k3.metric("Avg Order Value", f"₹{aov:.2f}", "Night ₹475 vs Day ₹575")
 k4.metric("CM / Order", f"₹{cm_per_order:.2f}", "Negative" if cm_per_order < 0 else "Positive", delta_color="inverse" if cm_per_order < 0 else "normal")
@@ -265,7 +281,7 @@ elif nav_page == "📉 Unit Economics & Waterfall":
             fig_wf.update_layout(**PLOT_LAYOUT, title="Night Order Margin Waterfall (₹ / Order)", height=410)
             st.plotly_chart(fig_wf, use_container_width=True)
         else:
-            st.info("Include '00:00–03:59 (Night)' in the Hour Bands filter to view the Night Waterfall.")
+            st.info("Select 'All Hour Bands' or 'Night Only (00:00–03:59)' in the Hour Band dropdown to view the Night Waterfall.")
 
     with w2:
         hr_df = df.groupby("hour", as_index=False).agg(orders=("order_id", "count"), avg_cm=("cm_before_refund", "mean"))
