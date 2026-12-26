@@ -145,7 +145,6 @@ nav_page = st.radio(
         "📊 Executive Overview",
         "📉 Unit Economics & Waterfall",
         "🧪 Free-Delivery Experiment",
-        "📋 12 Business Questions",
         "🔮 Forecast & AI SQL Chat"
     ],
     horizontal=True,
@@ -342,27 +341,6 @@ elif nav_page == "🧪 Free-Delivery Experiment":
         )
         fig_ce.update_layout(**PLOT_LAYOUT, height=380)
         st.plotly_chart(fig_ce, use_container_width=True)
-
-elif nav_page == "📋 12 Business Questions":
-    search_q = st.text_input("Filter questions by keyword:", placeholder="e.g., Hyderabad, UTC, repeat, margin, lift...")
-    q_data = [
-        ("Q1", "Delivered orders after cleaning (all 16 weeks)", "316,981", "SELECT COUNT(*) FROM orders;"),
-        ("Q2", "Net GMV (GMV minus refunds) by city since launch, ranked", "1. Bengaluru: ₹32,123,771.74 | 2. Mumbai: ₹29,164,027.49 | 3. Gurugram: ₹17,017,372.66 | 4. Hyderabad: ₹16,815,852.52", "SELECT city, ROUND(SUM(gmv - refund_gmv), 2) AS net_gmv, RANK() OVER (ORDER BY SUM(gmv - refund_gmv) DESC) FROM orders WHERE since_launch GROUP BY city;"),
-        ("Q3", "Share of orders since launch that are night orders (%)", "16.89% (29,343 / 173,726)", "SELECT ROUND(100.0 * SUM(CASE WHEN is_night THEN 1 ELSE 0 END) / COUNT(*), 2) FROM orders WHERE since_launch;"),
-        ("Q4", "Average order value (GMV) of night and day orders since launch", "Night: ₹475.08 | Day: ₹575.30", "SELECT period, ROUND(AVG(gmv), 2) FROM orders WHERE since_launch GROUP BY period;"),
-        ("Q5", "On-time % (delivered within promised minutes) night vs day since launch", "Night: 80.31% | Day: 66.58%", "SELECT period, ROUND(100.0 * AVG(CAST(on_time AS INT)), 2) FROM orders WHERE since_launch GROUP BY period;"),
-        ("Q6", "Contribution margin per order (night vs day since launch)", "Night: -₹21.52 (gross rev) / -₹24.36 (post-refund) | Day: +₹97.17 (gross rev) / +₹94.88 (post-refund)", "Includes ₹2,300/store-night across all 16 night-enabled stores x 56 nights (896 store-nights, including 0-order nights)."),
-        ("Q7", "City with most negative contribution margin per night order", "Hyderabad (-₹52.14 gross rev / -₹54.67 post-refund)", "SELECT city, ROUND((SUM(net_revenue_gross - rider_cost_per_order - packaging_cost) - 515200.0)/COUNT(*), 2) FROM orders WHERE since_launch AND is_night GROUP BY city ORDER BY 2 ASC LIMIT 1;"),
-        ("Q8", "Night repeat rate (% of night customers placing 2+ night orders)", "85.72%", "WITH c AS (SELECT customer_id, COUNT(*) n FROM orders WHERE since_launch AND is_night GROUP BY 1) SELECT ROUND(100.0 * AVG(CASE WHEN n >= 2 THEN 1 ELSE 0 END), 2) FROM c;"),
-        ("Q9", "Refund rate (refunded GMV as % of GMV) night vs day since launch", "Night: 2.72% | Day: 1.81%", "SELECT period, ROUND(100.0 * SUM(refund_gmv) / SUM(gmv), 2) FROM orders WHERE since_launch GROUP BY period;"),
-        ("Q10", "Duplicate order rows removed", "3,702 (1,133 exact row duplicates + 2,569 cross-system app/legacy_pos duplicates)", "SELECT 340249 - 336547;"),
-        ("Q11", "Raw rows stamped in UTC", "102,224 (source_system = legacy_pos)", "SELECT COUNT(*) FROM raw_orders WHERE source_system = 'legacy_pos';"),
-        ("Q12", "Night orders per assigned user (free delivery vs control) & % lift", "Free Delivery: 0.7467 | Control: 0.6501 | Lift: +14.85%", "SELECT e.experiment_group, ROUND(COUNT(o.order_id)*1.0 / COUNT(DISTINCT e.customer_id), 4) FROM exp e LEFT JOIN orders o ON e.customer_id = o.customer_id AND o.since_launch AND o.is_night GROUP BY 1;")
-    ]
-    q_df = pd.DataFrame(q_data, columns=["Q#", "Question", "Exact Answer", "DuckDB SQL Query"])
-    if search_q:
-        q_df = q_df[q_df.apply(lambda r: search_q.lower() in r.to_string().lower(), axis=1)]
-    st.dataframe(q_df, use_container_width=True, hide_index=True)
 
 elif nav_page == "🔮 Forecast & AI SQL Chat":
     col_f1, col_f2 = st.columns([1.2, 1])
