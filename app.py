@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Top Navigation Bar CSS
+# Midnight Indigo + Compact Top Navigation Bar CSS
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
@@ -30,7 +30,7 @@ st.markdown("""
         border: 1px solid #312e81;
         border-radius: 14px;
         padding: 16px 22px;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -57,25 +57,32 @@ st.markdown("""
         font-weight: 700;
         white-space: nowrap;
     }
+    /* Compact Segmented Nav Bar with No Spaces & No Radio Dots */
     div[data-testid="stRadio"] > div {
         background-color: #111827;
         border: 1px solid #1f2937;
-        padding: 6px 10px;
-        border-radius: 12px;
-        gap: 8px;
-        justify-content: center;
+        padding: 4px;
+        border-radius: 10px;
+        gap: 0px !important;
+        display: inline-flex;
+        width: fit-content;
+    }
+    div[data-testid="stRadio"] label > div:first-child {
+        display: none !important;
     }
     div[data-testid="stRadio"] label {
         background-color: transparent;
-        padding: 6px 14px;
-        border-radius: 8px;
+        padding: 7px 16px;
+        margin: 0px !important;
+        border-radius: 7px;
         color: #9ca3af !important;
         font-weight: 600 !important;
+        font-size: 0.9rem !important;
     }
     div[data-testid="stRadio"] label:has(input:checked) {
         background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
     }
     div[data-testid="stMetric"] {
         background: linear-gradient(160deg, #111827 0%, #0f172a 100%);
@@ -138,7 +145,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- TOP HORIZONTAL NAVIGATION BAR ---
+# --- COMPACT TOP HORIZONTAL NAVIGATION BAR ---
 nav_page = st.radio(
     "Navigation",
     [
@@ -169,7 +176,6 @@ with st.expander("🎛️ Global Filters (Window, City, Hour Band, Week, Experim
     with f5:
         sel_exp = st.selectbox("Experiment Arm", ["All Arms (Both)", "free_delivery", "control"], index=0)
 
-# Map dropdown selections to filter lists
 cities = all_cities if sel_city == "All Cities" else [sel_city]
 
 if sel_band == "All Hour Bands":
