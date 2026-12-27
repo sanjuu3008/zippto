@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Full-Width Equal-Split Nav Bar CSS
+# Midnight Indigo + Equal-Width Button Nav Bar CSS
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
@@ -57,41 +57,27 @@ st.markdown("""
         font-weight: 700;
         white-space: nowrap;
     }
-    /* Target role="radiogroup" directly so the 4 tabs fill 100% width with zero empty space */
-    div[role="radiogroup"] {
-        background-color: #111827 !important;
+    /* Equal-width navigation buttons */
+    div[data-testid="stButton"] button {
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 10px 12px !important;
         border: 1px solid #1f2937 !important;
-        padding: 5px !important;
-        border-radius: 12px !important;
-        display: flex !important;
-        flex-direction: row !important;
-        justify-content: space-between !important;
-        width: 100% !important;
-        gap: 6px !important;
+        transition: all 0.15s ease !important;
     }
-    div[role="radiogroup"] > label {
-        flex: 1 1 25% !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        text-align: center !important;
-        background-color: transparent !important;
-        padding: 9px 12px !important;
-        margin: 0 !important;
-        border-radius: 8px !important;
+    div[data-testid="stButton"] button[kind="secondary"] {
+        background-color: #111827 !important;
         color: #9ca3af !important;
-        font-weight: 600 !important;
-        font-size: 0.92rem !important;
-        cursor: pointer !important;
     }
-    /* Hide the round radio button circle */
-    div[role="radiogroup"] > label > div:first-of-type {
-        display: none !important;
+    div[data-testid="stButton"] button[kind="secondary"]:hover {
+        border-color: #4f46e5 !important;
+        color: #ffffff !important;
     }
-    div[role="radiogroup"] > label:has(input:checked) {
+    div[data-testid="stButton"] button[kind="primary"] {
         background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.45) !important;
+        border: 1px solid #818cf8 !important;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4) !important;
     }
     div[data-testid="stMetric"] {
         background: linear-gradient(160deg, #111827 0%, #0f172a 100%);
@@ -154,18 +140,24 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- FULL-WIDTH EQUAL-SPLIT NAVIGATION BAR ---
-nav_page = st.radio(
-    "Navigation",
-    [
-        "📊 Executive Overview",
-        "📉 Unit Economics & Waterfall",
-        "🧪 Free-Delivery Experiment",
-        "🔮 Forecast & AI SQL Chat"
-    ],
-    horizontal=True,
-    label_visibility="collapsed"
-)
+# --- 4 EQUAL-WIDTH NAVIGATION BUTTONS (25% EACH, ZERO RADIO DOTS, ZERO EXTRA SPACE) ---
+NAV_ITEMS = [
+    "📊 Executive Overview",
+    "📉 Unit Economics & Waterfall",
+    "🧪 Free-Delivery Experiment",
+    "🔮 Forecast & AI SQL Chat"
+]
+if "nav_page" not in st.session_state:
+    st.session_state.nav_page = NAV_ITEMS[0]
+
+nav_cols = st.columns(4)
+for idx, label in enumerate(NAV_ITEMS):
+    btn_type = "primary" if st.session_state.nav_page == label else "secondary"
+    if nav_cols[idx].button(label, key=f"nav_{idx}", type=btn_type, use_container_width=True):
+        st.session_state.nav_page = label
+        st.rerun()
+
+nav_page = st.session_state.nav_page
 
 # --- UNIFORM DROPDOWN FILTER BUTTONS ---
 with st.expander("🎛️ Global Filters (Window, City, Hour Band, Week, Experiment Arm)", expanded=True):
@@ -390,4 +382,3 @@ elif nav_page == "🔮 Forecast & AI SQL Chat":
             st.dataframe(out_df, use_container_width=True, hide_index=True)
         except Exception as e:
             st.error(f"Query Error: {e}")
-
