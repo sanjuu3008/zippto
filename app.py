@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Midnight Indigo + Equal-Width Button Nav Bar CSS
+# Midnight Indigo + Equal-Width Button Nav Bar + Non-Editable Dropdown CSS
 st.markdown("""
 <style>
     [data-testid="collapsedControl"] { display: none; }
@@ -56,6 +56,15 @@ st.markdown("""
         font-size: 0.78rem;
         font-weight: 700;
         white-space: nowrap;
+    }
+    /* Make all selectbox dropdowns non-editable (click-only, no typing/cursor) */
+    div[data-baseweb="select"] input {
+        pointer-events: none !important;
+        caret-color: transparent !important;
+        user-select: none !important;
+    }
+    div[data-baseweb="select"] > div {
+        cursor: pointer !important;
     }
     div[data-testid="stButton"] button {
         border-radius: 10px !important;
@@ -140,7 +149,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- 5 EQUAL-WIDTH NAVIGATION BUTTONS (SEPARATE FORECAST & ASK THE DATA) ---
+# --- 5 EQUAL-WIDTH NAVIGATION BUTTONS ---
 NAV_ITEMS = [
     "📊 Executive Overview",
     "📉 Unit Economics & Waterfall",
@@ -160,7 +169,7 @@ for idx, label in enumerate(NAV_ITEMS):
 
 nav_page = st.session_state.nav_page
 
-# --- UNIFORM DROPDOWN FILTER BUTTONS ---
+# --- NON-EDITABLE DROPDOWN FILTER BUTTONS ---
 with st.expander("🎛️ Global Filters (Window, City, Hour Band, Week, Experiment Arm)", expanded=True):
     f1, f2, f3, f4, f5 = st.columns(5)
     with f1:
