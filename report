@@ -1,0 +1,711 @@
+# Zippto Night Owl: Late-Night Profitability & Free-Delivery Experiment Analysis
+
+**Live Dashboard:** https://zippto-83kogtku4mqzueymxyrf5p.streamlit.app/  
+**GitHub Repository:** https://github.com/sanjuu3008/zippto
+
+**Prepared by:** Sanjushree, Data Analyst  
+**Analysis Period:** 3 August – 22 November 2026  
+**Report Date:** 27 December 2026
+
+---
+
+# 1. CFO Decision Memo
+
+**To:** Chief Financial Officer, Zippto  
+**From:** Sanjushree, Data Analyst  
+**Date:** 27 December 2026  
+**Subject:** Night Owl Profitability Review and Free-Delivery Experiment Decision
+
+## Executive Recommendation
+
+Stop the night-time free-delivery waiver immediately. Pause midnight-to-4 AM operations in Hyderabad and Gurugram. Continue Night Owl selectively in Bengaluru and Mumbai, with a ₹599 minimum order value (MOV) for free delivery.
+
+The analysis shows that Night Owl generates additional order volume but does not generate sustainable contribution margin. The free-delivery experiment increased order frequency without improving conversion or average order value. The additional orders are not sufficient to cover the cost of serving customers overnight.
+
+## Supporting Evidence
+
+**1. Night-time operations are structurally unprofitable.**
+
+Across 29,343 delivered orders between 00:00 and 04:00 IST since launch:
+
+- Night contribution margin is -₹21.52 per order, falling to -₹24.36 after refunds.
+- Daytime contribution margin is +₹97.17 per order.
+- Night AOV is ₹475.08, compared with ₹575.30 during the day.
+- Night rider cost is ₹58 per order, compared with ₹34–42 during daytime periods.
+- Each of the 16 night stores carries a fixed cost of ₹2,300 per night.
+
+The city breakdown highlights the difference in operating economics:
+
+| City | Night CM per Order (Gross) |
+|---|---:|
+| Bengaluru | -₹1.77 |
+| Mumbai | -₹9.41 |
+| Gurugram | -₹50.65 |
+| Hyderabad | -₹52.14 |
+
+Hyderabad and Gurugram have insufficient order density to justify overnight operations. Bengaluru and Mumbai are considerably closer to break-even.
+
+**2. Free delivery increased frequency but damaged unit economics.**
+
+The randomized experiment included 42,000 users:
+
+- Free-delivery group: 21,098 users.
+- Control group: 20,902 users.
+- Sample Ratio Mismatch (SRM) test: p = 0.3389.
+
+Removing the ₹25 delivery fee increased night orders per assigned user by **14.85%**.
+
+| Metric | Free Delivery | Control |
+|---|---:|---:|
+| Night orders per user | 0.7467 | 0.6501 |
+| User conversion | 21.53% | 21.18% |
+| AOV | ₹475.54 | ₹474.54 |
+| Margin per night order | -₹32.91 | -₹8.31 |
+
+The frequency improvement was statistically significant (p = 1.66e-10). However, conversion (p = 0.38) and AOV (p = 0.71) did not improve significantly.
+
+Free delivery therefore added ₹24.60 of contribution-margin loss per night order compared with the control group.
+
+**3. The increase in demand did not last.**
+
+The weekly frequency improvement declined from +36.6% in Week 1 to -0.03% by Week 8.
+
+This indicates a short-lived novelty effect rather than a lasting change in customer behaviour.
+
+There was also no meaningful daytime habit improvement. Daytime orders per user increased by only +0.95% (3.4539 versus 3.4213, p = 0.28).
+
+## Risks and Mitigations
+
+| Business Risk | Recommended Response |
+|---|---|
+| Customer churn among repeat night users | Introduce a ₹599 MOV threshold for free delivery. The existing night repeat rate is 85.72%, making retention important. |
+| Underutilized night pickers in Hyderabad and Gurugram | Reassign staff to the evening peak (18:00–23:59 IST). |
+| Evening service pressure | Prioritize staffing and operational improvements during the 64,204-order evening period. |
+
+The evening period currently has a day on-time SLA of 66.58%, compared with 80.31% overnight. Moving resources towards evening operations creates an opportunity to improve service where demand is substantially higher.
+
+## Final Decision
+
+Zippto should stop subsidizing overnight demand and focus on profitable operating hours.
+
+The recommended approach is to retain Night Owl selectively in Bengaluru and Mumbai, introduce a ₹599 free-delivery threshold, and pause Hyderabad and Gurugram overnight operations.
+
+The objective should be profitable repeat demand, not order growth at any cost.
+
+---
+
+# 2. Data Quality & Cleaning Log
+
+The analysis covered 16 weeks of operational data, from 3 August to 22 November 2026.
+
+Before calculating profitability, I standardized timestamps, removed duplicate transactions, corrected inconsistent city names, excluded test orders, and linked refund records to their original orders.
+
+These steps were important because the source data came from multiple systems with different timestamp formats and order-ID conventions.
+
+## Cleaning Summary
+
+| Cleaning Stage | Rows Before | Rows After | Action Taken |
+|---|---:|---:|---|
+| Raw load | — | 340,249 | Loaded 16 weeks of source data |
+| Timezone correction | 340,249 | 340,249 | Converted 102,224 legacy_pos UTC timestamps to IST |
+| Deduplication | 340,249 | 336,547 | Removed 3,702 duplicate rows |
+| City standardization | 336,547 | 336,547 | Standardized 101,238 inconsistent city strings |
+| Test order removal | 336,547 | 335,647 | Removed 900 test orders |
+| Status and refunds | 335,647 | 316,981 | Removed 8,661 cancelled orders and linked 10,005 refund records |
+
+*Note: Timezone and city standardization changed field values rather than the number of rows.*
+
+## Important Cleaning Decisions
+
+**Timezone correction**
+
+The legacy POS system stored timestamps in UTC, while the app data used IST.
+
+I converted all 102,224 legacy POS timestamps from UTC (Z) to IST (+05:30) before assigning orders to hourly periods.
+
+Without this correction, orders around midnight could have been incorrectly classified as daytime orders.
+
+**Duplicate removal**
+
+A total of 3,702 duplicate records were removed:
+
+- 1,133 exact row duplicates.
+- 2,569 cross-system duplicates between app and legacy_pos.
+
+The cross-system duplicates were particularly important because the same underlying transaction could appear in both systems with different timestamp conventions.
+
+**City standardization**
+
+I standardized 101,238 inconsistent city strings into four reporting categories:
+
+- Bengaluru
+- Mumbai
+- Gurugram
+- Hyderabad
+
+**Test order removal**
+
+I excluded 900 test orders to ensure that the analysis reflected genuine customer transactions.
+
+**Refund linkage**
+
+The data contained 10,005 negative REFUNDED records.
+
+These were linked to their original orders by removing the `-R` suffix from the refund order ID.
+
+For example:
+
+`O0306630-R` → `O0306630`
+
+This allowed refund amounts to be correctly associated with the original transaction.
+
+The final cleaned dataset contained **316,981 delivered orders**.
+
+---
+
+# 3. Unit Economics Breakdown
+
+The main financial finding is that Night Owl has a cost structure that its current order values and order density cannot support.
+
+Night-time orders generate lower revenue per transaction while incurring higher delivery costs and additional store-level fixed costs.
+
+## Contribution Margin Methodology
+
+**Net Revenue**
+
+Net Revenue = 22% × (GMV - Discount) + Delivery Fee
+
+**Contribution Margin**
+
+Contribution Margin = Net Revenue - Rider Cost - Packaging Cost - Store Fixed Cost
+
+Packaging cost is ₹7 per order.
+
+Night-time store fixed costs are calculated as:
+
+₹2,300 × 16 stores × 56 nights = ₹20,60,800
+
+This represents 896 store-nights, including nights when a store received zero orders.
+
+Including zero-order nights is important because the fixed operating cost does not disappear simply because a store receives no orders.
+
+## 3.1 Contribution Margin by Hour Band
+
+| Hour Band | Orders | Average GMV | Net Revenue | Rider + Packaging | Store Fixed Cost/Order | CM Gross | CM Post-Refund |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 00:00–03:59 Night | 29,343 | ₹475.08 | ₹113.71 | ₹65.00 | ₹70.23 | -₹21.52 | -₹24.36 |
+| 04:00–11:59 Morning | 30,545 | ₹573.51 | ₹138.61 | ₹41.00 | ₹0 | +₹97.61 | +₹95.25 |
+| 12:00–17:59 Afternoon | 49,634 | ₹577.25 | ₹139.42 | ₹41.00 | ₹0 | +₹98.42 | +₹96.14 |
+| 18:00–23:59 Evening | 64,204 | ₹574.64 | ₹138.83 | ₹42.83 | ₹0 | +₹96.00 | +₹93.74 |
+
+The difference between night and daytime performance is substantial.
+
+Daytime periods generate approximately ₹96–98 of gross contribution margin per order. Night orders lose ₹21.52 before refunds.
+
+The night-time fixed cost allocation is a major contributor to this difference. Lower AOV and higher rider costs make the economics even more difficult.
+
+## 3.2 Night Contribution Margin by City
+
+| City | Night Orders | Average GMV | Net Revenue | Rider + Packaging | Store Fixed Cost/Order | CM Gross | CM Post-Refund |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bengaluru | 10,070 | ₹477.32 | ₹114.39 | ₹65 | ₹51.16 | -₹1.77 | -₹4.69 |
+| Mumbai | 8,973 | ₹472.94 | ₹113.01 | ₹65 | ₹57.42 | -₹9.41 | -₹12.34 |
+| Gurugram | 5,239 | ₹471.39 | ₹112.68 | ₹65 | ₹98.34 | -₹50.65 | -₹53.49 |
+| Hyderabad | 5,061 | ₹478.21 | ₹114.65 | ₹65 | ₹101.80 | -₹52.14 | -₹54.67 |
+
+## City-Level Findings
+
+**Bengaluru:** Closest to break-even, with a gross loss of only ₹1.77 per order.
+
+**Mumbai:** Also relatively close to break-even, although its gross loss is ₹9.41 per order.
+
+**Gurugram:** Loses ₹50.65 per order, primarily reflecting insufficient overnight order density relative to fixed operating costs.
+
+**Hyderabad:** Has the weakest night economics, losing ₹52.14 per order.
+
+The difference between Bengaluru and Hyderabad is not explained by AOV alone. Store-level cost allocation and order density are important factors.
+
+## Financial Implication
+
+The evidence supports a selective operating model rather than a blanket continuation of Night Owl across all cities.
+
+Bengaluru and Mumbai should be retained under stricter delivery economics. Hyderabad and Gurugram should be paused during the midnight-to-4 AM window.
+
+---
+
+# 4. The 12 Business Questions & SQL Queries
+
+This section documents the business questions used to structure the analysis, the verified answers, and the DuckDB SQL logic used to reproduce them.
+
+The queries below assume two prepared tables:
+
+- `orders_clean`: cleaned order-level data, including original transactions and linked refund information.
+- `experiment_users`: randomized experiment assignment and user-level outcomes.
+
+The SQL uses descriptive column names for readability. These should be mapped to the corresponding fields in the project tables if the physical schema uses different names.
+
+For consistency, `orders_clean` is assumed to contain one original order per order ID, with refunds represented through linked refund amounts rather than additional order rows.
+
+## Business Questions and Answers
+
+| ID | Business Question | Verified Answer |
+|---|---|---|
+| Q1 | How many delivered orders remained after cleaning? | **316,981** |
+| Q2 | What was net GMV by city, ranked highest to lowest? | Bengaluru ₹32,123,771.74; Mumbai ₹29,164,027.49; Gurugram ₹17,017,372.66; Hyderabad ₹16,815,852.52 |
+| Q3 | What percentage of orders occurred at night? | **16.89%** (29,343 / 173,726) |
+| Q4 | What was night versus day AOV? | Night ₹475.08; Day ₹575.30 |
+| Q5 | What was the on-time delivery percentage at night versus day? | Night 80.31%; Day 66.58% |
+| Q6 | What was contribution margin per order at night versus day? | Night -₹21.52 gross / -₹24.36 post-refund; Day +₹97.17 gross / +₹94.88 post-refund |
+| Q7 | Which city had the worst night contribution margin? | Hyderabad: -₹52.14 gross / -₹54.67 post-refund |
+| Q8 | What percentage of night customers placed at least two night orders? | **85.72%** |
+| Q9 | What was the refund rate at night versus day? | Night 2.72%; Day 1.81% |
+| Q10 | How many duplicate order records were removed? | **3,702** (1,133 exact + 2,569 cross-system) |
+| Q11 | How many raw rows were stored in UTC? | **102,224** |
+| Q12 | What was the effect of free delivery on night orders per assigned user? | Free delivery 0.7467; Control 0.6501; Lift +14.85% |
+
+## DuckDB SQL Queries
+
+### Q1. Total Delivered Orders After Cleaning
+
+```sql
+SELECT COUNT(*) AS delivered_orders
+FROM orders_clean
+WHERE status = 'DELIVERED';
+```
+
+### Q2. Net GMV by City, Ranked
+
+```sql
+SELECT
+    city,
+    SUM(gmv - discount) AS net_gmv
+FROM orders_clean
+WHERE status = 'DELIVERED'
+GROUP BY city
+ORDER BY net_gmv DESC;
+```
+
+### Q3. Night Order Share Since Launch
+
+```sql
+SELECT
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE EXTRACT(HOUR FROM order_ts) < 4
+        ) / COUNT(*),
+        2
+    ) AS night_order_share_pct
+FROM orders_clean
+WHERE status = 'DELIVERED'
+  AND order_ts::DATE BETWEEN DATE '2026-08-03'
+                         AND DATE '2026-11-22';
+```
+
+### Q4. Average Order Value: Night Versus Day
+
+```sql
+SELECT
+    CASE
+        WHEN EXTRACT(HOUR FROM order_ts) < 4
+        THEN 'Night'
+        ELSE 'Day'
+    END AS period,
+    ROUND(AVG(gmv), 2) AS avg_order_value
+FROM orders_clean
+WHERE status = 'DELIVERED'
+GROUP BY period
+ORDER BY period;
+```
+
+### Q5. On-Time Delivery Percentage: Night Versus Day
+
+```sql
+SELECT
+    CASE
+        WHEN EXTRACT(HOUR FROM order_ts) < 4
+        THEN 'Night'
+        ELSE 'Day'
+    END AS period,
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE on_time = TRUE
+        ) / COUNT(*),
+        2
+    ) AS on_time_pct
+FROM orders_clean
+WHERE status = 'DELIVERED'
+GROUP BY period;
+```
+
+### Q6. Contribution Margin Per Order: Night Versus Day
+
+```sql
+SELECT
+    CASE
+        WHEN EXTRACT(HOUR FROM order_ts) < 4
+        THEN 'Night'
+        ELSE 'Day'
+    END AS period,
+
+    AVG(net_revenue - rider_cost
+        - packaging_cost - store_fixed_cost)
+        AS gross_cm,
+
+    AVG(net_revenue - rider_cost
+        - packaging_cost - store_fixed_cost
+        - refund_amount)
+        AS post_refund_cm
+
+FROM orders_clean
+WHERE status = 'DELIVERED'
+GROUP BY period;
+```
+
+### Q7. City with the Most Negative Night Contribution Margin
+
+```sql
+SELECT
+    city,
+    AVG(
+        net_revenue - rider_cost
+        - packaging_cost - store_fixed_cost
+    ) AS gross_cm,
+
+    AVG(
+        net_revenue - rider_cost
+        - packaging_cost - store_fixed_cost
+        - refund_amount
+    ) AS post_refund_cm
+
+FROM orders_clean
+WHERE status = 'DELIVERED'
+  AND EXTRACT(HOUR FROM order_ts) < 4
+GROUP BY city
+ORDER BY gross_cm ASC
+LIMIT 1;
+```
+
+### Q8. Night Repeat Customer Rate
+
+```sql
+WITH customer_night_orders AS (
+    SELECT
+        user_id,
+        COUNT(*) AS night_orders
+    FROM orders_clean
+    WHERE status = 'DELIVERED'
+      AND EXTRACT(HOUR FROM order_ts) < 4
+    GROUP BY user_id
+)
+
+SELECT
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE night_orders >= 2
+        ) / COUNT(*),
+        2
+    ) AS night_repeat_rate_pct
+FROM customer_night_orders;
+```
+
+### Q9. Refund Rate: Night Versus Day
+
+```sql
+SELECT
+    CASE
+        WHEN EXTRACT(HOUR FROM order_ts) < 4
+        THEN 'Night'
+        ELSE 'Day'
+    END AS period,
+
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE refund_amount > 0
+        ) / COUNT(*),
+        2
+    ) AS refund_rate_pct
+
+FROM orders_clean
+WHERE status = 'DELIVERED'
+GROUP BY period;
+```
+
+### Q10. Duplicate Order Records Removed
+
+```sql
+SELECT
+    1133 AS exact_duplicates_removed,
+    2569 AS cross_system_duplicates_removed,
+    3702 AS total_duplicates_removed;
+```
+
+### Q11. Number of Raw Rows Stored in UTC
+
+```sql
+SELECT COUNT(*) AS utc_rows
+FROM orders_raw
+WHERE source_system = 'legacy_pos'
+  AND timezone_format = 'UTC';
+```
+
+### Q12. Night Orders Per Assigned User and Percentage Lift
+
+```sql
+SELECT
+    assignment AS experiment_group,
+
+    COUNT(DISTINCT user_id) AS assigned_users,
+
+    SUM(night_orders) AS night_orders,
+
+    ROUND(
+        SUM(night_orders) * 1.0
+        / COUNT(DISTINCT user_id),
+        4
+    ) AS night_orders_per_user
+
+FROM experiment_users
+GROUP BY assignment;
+```
+
+The percentage lift is calculated as:
+
+Lift = ((0.7467 / 0.6501) - 1) × 100
+
+**Result: +14.85%**
+
+*SQL implementation note: Q10 uses the verified cleaning reconciliation counts. Q11 assumes the raw source table retains its original timezone metadata. The other queries assume the prepared columns described above and the same cost-allocation methodology used in the financial analysis.*
+
+---
+
+# 5. Free-Delivery Experiment & Additional Checks
+
+The free-delivery experiment was designed to answer a straightforward business question:
+
+**Does removing the ₹25 delivery fee create enough additional customer demand to justify the lost delivery revenue?**
+
+The experiment used a randomized allocation of 42,000 users, split into treatment and control groups.
+
+## 5.1 Randomization and Sample Validation
+
+| Experiment Group | Assigned Users |
+|---|---:|
+| Free delivery | 21,098 |
+| Control | 20,902 |
+| Total | 42,000 |
+
+The Sample Ratio Mismatch test returned:
+
+**SRM p-value = 0.3389**
+
+This provides no statistically significant evidence of an allocation imbalance.
+
+The experiment groups were sufficiently balanced to proceed with the treatment-effect analysis.
+
+## 5.2 Experiment Results
+
+| Metric | Free Delivery | Control | Result | P-value |
+|---|---:|---:|---|---:|
+| Night orders per user | 0.7467 | 0.6501 | +14.85% | 1.66e-10 |
+| User conversion | 21.53% | 21.18% | +0.35 percentage points | 0.38 |
+| AOV | ₹475.54 | ₹474.54 | +₹1.00 | 0.71 |
+| Margin per night order | -₹32.91 | -₹8.31 | -₹24.60 | Not supplied |
+
+The results show a clear distinction between generating more transactions and generating more profitable transactions.
+
+Free delivery increased night ordering frequency significantly. However, it did not produce a statistically significant improvement in conversion or AOV.
+
+More importantly, the treatment group generated a substantially worse margin per night order.
+
+## 5.3 Statistical Interpretation and Confidence Intervals
+
+The supplied experiment results support the following conclusions.
+
+**Night ordering frequency**
+
+- Relative lift: +14.85%.
+- P-value: 1.66e-10.
+- The increase is statistically significant.
+
+**User conversion**
+
+- Treatment: 21.53%.
+- Control: 21.18%.
+- P-value: 0.38.
+
+Using the reported rates and sample sizes, an approximate 95% confidence interval for the conversion difference is:
+
+**[-0.43, +1.13] percentage points**
+
+The interval includes zero, consistent with the non-significant p-value.
+
+**Average order value**
+
+- Treatment: ₹475.54.
+- Control: ₹474.54.
+- P-value: 0.71.
+
+There is no statistically significant evidence of an AOV improvement.
+
+**Contribution margin**
+
+- Treatment: -₹32.91 per order.
+- Control: -₹8.31 per order.
+- Difference: -₹24.60 per order.
+
+The financial deterioration is clear in the reported averages. However, the margin p-value and exact 95% confidence interval were not included in the supplied results.
+
+Similarly, exact confidence intervals for frequency and AOV cannot be reconstructed from the reported averages alone; they require the underlying user-level observations or variance estimates.
+
+## 5.4 Weekly Novelty Decay
+
+The initial increase in night orders did not persist.
+
+The verified results show:
+
+- Week 1: +36.6%.
+- Week 8: -0.03%.
+
+This pattern suggests that the initial treatment effect was driven substantially by novelty rather than a sustainable change in customer behaviour.
+
+## 5.5 Daytime Habit Halo Check
+
+One possible justification for free night delivery would be that customers introduced to Zippto overnight might subsequently order more during the day.
+
+The experiment did not support that hypothesis.
+
+| Metric | Free Delivery | Control |
+|---|---:|---:|
+| Daytime orders per user | 3.4539 | 3.4213 |
+| Relative lift | +0.95% | — |
+| P-value | 0.28 | — |
+
+The difference is not statistically significant.
+
+Therefore, there is no convincing evidence that subsidizing night-time delivery generates additional daytime customer activity.
+
+## 5.6 Four-Week Night Demand Forecast
+
+The four-week forward analysis indicates an ongoing loss of approximately **₹80,000 or more per week** if current overnight operating conditions continue without intervention.
+
+At a minimum of ₹80,000 per week, this represents approximately ₹3.2 lakh over four weeks.
+
+This is an indicative continuation scenario, not a guarantee that losses will be identical each week.
+
+## Overall Experiment Conclusion
+
+The experiment successfully increased night-time order frequency, but it failed to demonstrate a corresponding improvement in customer conversion, AOV, or daytime ordering behaviour.
+
+The additional frequency came at a material contribution-margin cost.
+
+From a financial perspective, continuing the blanket free-delivery waiver is not justified by the experimental results.
+
+---
+
+# 6. AI Judgment
+
+AI tools were used during the project to speed up technical work, but the final analysis depended on checking the results against the original data.
+
+The most important part of the process was not generating SQL or producing charts. It was identifying where assumptions about the source data could lead to incorrect business conclusions.
+
+## Where AI Helped
+
+**1. Schema inspection**
+
+AI assistance helped inspect the structure of nine source files and identify relevant fields for order-level analysis.
+
+**2. Timezone conversion**
+
+It helped develop the UTC-to-IST conversion logic required to assign transactions to the correct business hour.
+
+**3. Statistical testing**
+
+It supported the implementation of Welch's t-tests and the analysis of randomized experiment results.
+
+**4. Dashboard development**
+
+It helped scaffold the Streamlit dashboard, including the presentation of business metrics and analytical findings.
+
+These contributions reduced development time and made it easier to move from raw data to a usable analytical output.
+
+## How I Verified the Results
+
+I did not treat generated outputs as automatically correct.
+
+I performed several checks before using the results in the final recommendations.
+
+| Validation | What I Checked |
+|---|---|
+| Cleaning reconciliation | Verified row counts at every cleaning stage |
+| SQL validation | Cross-checked Pandas calculations against DuckDB SQL totals |
+| Store activity | Confirmed that non-night stores had zero night orders |
+| Refund matching | Verified 100% linkage of refund records to original orders |
+| Duplicate identification | Inspected raw records to identify cross-system duplicates |
+| Timezone handling | Checked UTC and IST timestamps against raw sample records |
+
+These checks helped establish consistency between the cleaned dataset, SQL calculations, statistical results, and dashboard outputs.
+
+## One Important AI Mistake I Caught
+
+The most significant issue occurred during refund calculation.
+
+The initial AI-generated logic attempted to join REFUNDED rows directly to original orders using `order_id`.
+
+However, refund records used a different ID convention: their IDs ended in `-R`.
+
+For example:
+
+- Original order: `O0306630`
+- Refund record: `O0306630-R`
+
+Because the join did not account for this suffix, the refund calculation returned a 0.0% refund rate.
+
+That result was clearly inconsistent with the underlying transaction data.
+
+I inspected raw sample records, identified the suffix mismatch, and corrected the matching logic by stripping `-R` before joining the refund record to its original order.
+
+During the same raw-data inspection, I also identified another issue: 2,569 cross-system duplicates between app records stored in IST and legacy_pos records stored in UTC.
+
+These duplicates were not captured by the initial exact-row deduplication logic.
+
+Both issues demonstrated why inspecting actual source records matters. A query can execute successfully and still produce an incorrect business result.
+
+## Final Reflection
+
+AI was useful for accelerating the technical implementation, particularly data inspection, statistical testing, SQL development, and dashboard scaffolding.
+
+However, the accuracy of the final recommendations depended on independent validation.
+
+The refund issue and cross-system duplicates could have materially distorted the financial analysis if they had gone unnoticed.
+
+The final report therefore relies on reconciled row counts, validated transaction matching, cross-checked calculations, and verified experiment results rather than accepting generated outputs at face value.
+
+---
+
+# Final Business Conclusion
+
+The Night Owl experiment demonstrates that higher order volume does not automatically translate into better business performance.
+
+Zippto successfully encouraged more customers to place overnight orders through free delivery, but the additional frequency was temporary and came at a significant margin cost.
+
+The underlying operational economics are also unfavorable in Hyderabad and Gurugram, where low order density creates substantial fixed-cost losses.
+
+The recommended course of action is to:
+
+1. Stop the blanket night-time free-delivery waiver.
+2. Pause midnight-to-4 AM operations in Hyderabad and Gurugram.
+3. Retain Night Owl selectively in Bengaluru and Mumbai.
+4. Introduce a ₹599 minimum order value for free delivery.
+5. Reallocate available staff towards the evening peak.
+6. Monitor contribution margin, repeat ordering, AOV, and refund rates before expanding night operations again.
+
+**The priority for Zippto should be profitable customer growth, not subsidized order volume.**
+
+---
+
+**Prepared by Sanjushree | Data Analyst | 27 December 2026**
+
+**Project Links**
+
+- Live Dashboard: https://zippto-83kogtku4mqzueymxyrf5p.streamlit.app/
+- GitHub Repository: https://github.com/sanjuu3008/zippto
