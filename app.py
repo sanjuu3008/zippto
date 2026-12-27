@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import numpy as np
 import plotly.express as px
@@ -57,11 +58,11 @@ st.markdown("""
         font-weight: 700;
         white-space: nowrap;
     }
-    /* Make all selectbox dropdowns non-editable (click-only, no typing/cursor) */
+    /* Hide text cursor & block direct text interaction in selectbox */
     div[data-baseweb="select"] input {
-        pointer-events: none !important;
         caret-color: transparent !important;
         user-select: none !important;
+        cursor: pointer !important;
     }
     div[data-baseweb="select"] > div {
         cursor: pointer !important;
@@ -110,6 +111,22 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# Lock selectbox inputs to readOnly so letters cannot be typed or autocompleted
+components.html("""
+<script>
+const lockSelectInputs = () => {
+    const inputs = window.parent.document.querySelectorAll('div[data-baseweb="select"] input');
+    inputs.forEach(inp => {
+        inp.setAttribute('readonly', 'true');
+        inp.setAttribute('inputmode', 'none');
+        inp.setAttribute('autocomplete', 'off');
+    });
+};
+lockSelectInputs();
+new MutationObserver(lockSelectInputs).observe(window.parent.document.body, { childList: true, subtree: true });
+</script>
+""", height=0, width=0)
 
 PLOT_LAYOUT = dict(
     paper_bgcolor="rgba(17, 24, 39, 0.85)",
