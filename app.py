@@ -444,7 +444,7 @@ elif nav_page == "🔮 Forecast & Ask the Data":
 
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = [
-            {"role": "assistant", "content": "Hi! Ask me anything about Zippto Night Owl (e.g., *'Which city loses the most money at night?'*, *'How did the free-delivery experiment perform?'*, or *'Compare refund rates night vs day'*)."}
+            {"role": "assistant", "content": "Hi! Ask me anything about Zippto Night Owl."}
         ]
 
     q_cols = st.columns(3)
