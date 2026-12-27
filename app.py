@@ -60,9 +60,10 @@ st.markdown("""
     div[data-testid="stButton"] button {
         border-radius: 10px !important;
         font-weight: 700 !important;
-        padding: 10px 12px !important;
+        padding: 10px 10px !important;
         border: 1px solid #1f2937 !important;
         transition: all 0.15s ease !important;
+        font-size: 0.88rem !important;
     }
     div[data-testid="stButton"] button[kind="secondary"] {
         background-color: #111827 !important;
@@ -139,17 +140,18 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- 4 EQUAL-WIDTH NAVIGATION BUTTONS ---
+# --- 5 EQUAL-WIDTH NAVIGATION BUTTONS (SEPARATE FORECAST & ASK THE DATA) ---
 NAV_ITEMS = [
     "📊 Executive Overview",
     "📉 Unit Economics & Waterfall",
     "🧪 Free-Delivery Experiment",
-    "🔮 Forecast & Ask the Data"
+    "🔮 4-Week Forecast & Halo",
+    "💬 Ask the Data"
 ]
-if "nav_page" not in st.session_state:
+if "nav_page" not in st.session_state or st.session_state.nav_page not in NAV_ITEMS:
     st.session_state.nav_page = NAV_ITEMS[0]
 
-nav_cols = st.columns(4)
+nav_cols = st.columns(5)
 for idx, label in enumerate(NAV_ITEMS):
     btn_type = "primary" if st.session_state.nav_page == label else "secondary"
     if nav_cols[idx].button(label, key=f"nav_{idx}", type=btn_type, use_container_width=True):
@@ -348,23 +350,30 @@ elif nav_page == "🧪 Free-Delivery Experiment":
         fig_ce.update_layout(**PLOT_LAYOUT, height=380)
         st.plotly_chart(fig_ce, use_container_width=True)
 
-elif nav_page == "🔮 Forecast & Ask the Data":
-    col_f1, col_f2 = st.columns([1.2, 1])
+elif nav_page == "🔮 4-Week Forecast & Halo":
+    st.subheader("Daytime Habit Halo Effect (Bonus 1)")
+    h1, h2, h3 = st.columns(3)
+    h1.metric("Day Orders / User (Free Delivery)", "3.4539", "+0.95% vs Control")
+    h2.metric("Day Orders / User (Control)", "3.4213", "Baseline")
+    h3.metric("Statistical Significance", "p = 0.2752", "No Causal Daytime Halo", delta_color="off")
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.subheader("4-Week Night Demand & Margin Forecast (Bonus 2)")
+    col_f1, col_f2 = st.columns([1.25, 1])
     with col_f1:
         fig_fc = px.line(
             forecast, x="forecast_post_launch_week", y="predicted_night_orders", color="city", markers=True,
             color_discrete_sequence=["#818cf8", "#34d399", "#fb7185", "#fbbf24"],
-            title="4-Week Night Demand Forecast by City (Post-Launch Weeks 9–12)"
+            title="Projected Weekly Night Orders by City (Post-Launch Weeks 9–12)",
+            labels={"forecast_post_launch_week": "Post-Launch Week", "predicted_night_orders": "Predicted Night Orders"}
         )
         fig_fc.update_traces(line=dict(width=3), marker=dict(size=8))
-        fig_fc.update_layout(**PLOT_LAYOUT, height=340)
+        fig_fc.update_layout(**PLOT_LAYOUT, height=380)
         st.plotly_chart(fig_fc, use_container_width=True)
     with col_f2:
-        st.markdown("##### Daytime Halo Check & 4-Week Projection")
-        st.info("Daytime Halo Test: Free-delivery users placed 3.4539 day orders vs 3.4213 in control (+0.95%, p = 0.275 — not significant).")
-        st.dataframe(forecast.round(2), use_container_width=True, height=230, hide_index=True)
+        st.dataframe(forecast.round(2), use_container_width=True, height=380, hide_index=True)
 
-    st.markdown("---")
+elif nav_page == "💬 Ask the Data":
     st.subheader("💬 Ask the Data Chat")
     st.caption("Ask any question in plain English about orders, cities, margins, refunds, or the free-delivery experiment.")
 
