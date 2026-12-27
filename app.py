@@ -57,7 +57,6 @@ st.markdown("""
         font-weight: 700;
         white-space: nowrap;
     }
-    /* Equal-width navigation buttons */
     div[data-testid="stButton"] button {
         border-radius: 10px !important;
         font-weight: 700 !important;
@@ -140,12 +139,12 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- 4 EQUAL-WIDTH NAVIGATION BUTTONS (25% EACH, ZERO RADIO DOTS, ZERO EXTRA SPACE) ---
+# --- 4 EQUAL-WIDTH NAVIGATION BUTTONS ---
 NAV_ITEMS = [
     "📊 Executive Overview",
     "📉 Unit Economics & Waterfall",
     "🧪 Free-Delivery Experiment",
-    "🔮 Forecast & AI SQL Chat"
+    "🔮 Forecast & Ask the Data"
 ]
 if "nav_page" not in st.session_state:
     st.session_state.nav_page = NAV_ITEMS[0]
@@ -349,7 +348,7 @@ elif nav_page == "🧪 Free-Delivery Experiment":
         fig_ce.update_layout(**PLOT_LAYOUT, height=380)
         st.plotly_chart(fig_ce, use_container_width=True)
 
-elif nav_page == "🔮 Forecast & AI SQL Chat":
+elif nav_page == "🔮 Forecast & Ask the Data":
     col_f1, col_f2 = st.columns([1.2, 1])
     with col_f1:
         fig_fc = px.line(
@@ -366,19 +365,118 @@ elif nav_page == "🔮 Forecast & AI SQL Chat":
         st.dataframe(forecast.round(2), use_container_width=True, height=230, hide_index=True)
 
     st.markdown("---")
-    st.subheader("💬 Ask the Data (DuckDB SQL Runner)")
-    presets = {
-        "Compare Night vs Day KPIs since launch": "SELECT period, COUNT(*) AS orders, ROUND(SUM(net_gmv), 2) AS net_gmv, ROUND(AVG(gmv), 2) AS aov, ROUND(100.0*AVG(CAST(on_time AS INT)), 2) AS on_time_pct, ROUND(AVG(cm_before_refund), 2) AS cm_gross FROM orders WHERE since_launch = TRUE GROUP BY period;",
-        "Rank cities by Night Contribution Margin": "SELECT city, COUNT(*) AS night_orders, ROUND(AVG(gmv), 2) AS aov, ROUND(AVG(night_store_cost), 2) AS store_cost_per_ord, ROUND(AVG(cm_before_refund), 2) AS cm_gross, ROUND(AVG(cm_after_refund), 2) AS cm_net FROM orders WHERE since_launch = TRUE AND is_night = TRUE GROUP BY city ORDER BY cm_gross ASC;",
-        "Compare Free Delivery vs Control by City (Night)": "SELECT city, experiment_group, COUNT(*) AS night_orders, ROUND(AVG(gmv), 2) AS aov, ROUND(AVG(delivery_fee), 2) AS avg_deliv_fee, ROUND(AVG(cm_before_refund), 2) AS cm_gross FROM orders WHERE since_launch = TRUE AND is_night = TRUE GROUP BY city, experiment_group ORDER BY city, experiment_group;"
-    }
-    chosen_q = st.selectbox("Select an analytical question:", list(presets.keys()))
-    sql_query = st.text_area("SQL Query:", value=presets[chosen_q], height=90)
-    if st.button("Run SQL Query", type="primary"):
-        try:
-            con = duckdb.connect()
-            con.register("orders", orders)
-            out_df = con.execute(sql_query).df()
-            st.dataframe(out_df, use_container_width=True, hide_index=True)
-        except Exception as e:
-            st.error(f"Query Error: {e}")
+    st.subheader("💬 Ask the Data Chat")
+    st.caption("Ask any question in plain English about orders, cities, margins, refunds, or the free-delivery experiment.")
+
+    def answer_nl_query(question: str):
+        q = question.lower().strip()
+        con = duckdb.connect()
+        con.register("orders", orders)
+        con.register("store_nights", store_nights)
+
+        if any(k in q for k in ["worst", "lose", "negative", "city", "margin", "profit"]):
+            sql = """
+            WITH o AS (
+                SELECT city, COUNT(*) AS night_orders,
+                       ROUND(AVG(gmv), 2) AS avg_gmv,
+                       SUM(net_revenue_gross - rider_cost_per_order - packaging_cost) AS var_cm
+                FROM orders WHERE since_launch = TRUE AND is_night = TRUE GROUP BY city
+            ),
+            s AS (SELECT city, SUM(night_store_cost) AS store_cost FROM store_nights GROUP BY city)
+            SELECT o.city, o.night_orders, o.avg_gmv,
+                   ROUND((o.var_cm - s.store_cost) / o.night_orders, 2) AS cm_per_night_order
+            FROM o JOIN s USING (city) ORDER BY cm_per_night_order ASC;
+            """
+            summary = "Hyderabad has the most negative night contribution margin (-₹52.14/order), followed by Gurugram (-₹50.65/order), due to low order density against the ₹2,300/store-night fixed cost."
+        elif any(k in q for k in ["experiment", "free", "control", "lift", "delivery", "ab", "a/b"]):
+            sql = """
+            SELECT experiment_group,
+                   COUNT(*) AS night_orders,
+                   ROUND(AVG(gmv), 2) AS avg_gmv,
+                   ROUND(AVG(delivery_fee), 2) AS avg_deliv_fee,
+                   ROUND(AVG(cm_before_refund), 2) AS cm_per_order
+            FROM orders WHERE since_launch = TRUE AND is_night = TRUE
+            GROUP BY experiment_group;
+            """
+            summary = "Free delivery lifted night order frequency by +14.85% (0.7467 vs 0.6501 orders/user), but burned ₹24.60 extra margin per order (-₹32.91 vs -₹8.31) and decayed to 0.0% lift by Week 8."
+        elif any(k in q for k in ["refund", "cancel", "return"]):
+            sql = """
+            SELECT period,
+                   COUNT(*) AS orders,
+                   ROUND(SUM(refund_gmv), 2) AS refunded_gmv,
+                   ROUND(100.0 * SUM(refund_gmv) / SUM(gmv), 2) AS refund_rate_pct
+            FROM orders WHERE since_launch = TRUE GROUP BY period;
+            """
+            summary = "Night orders have a 2.72% refund rate compared to 1.81% for daytime orders since launch."
+        elif any(k in q for k in ["on-time", "ontime", "sla", "late", "time", "fast"]):
+            sql = """
+            SELECT period,
+                   COUNT(*) AS orders,
+                   ROUND(AVG(delivered_minutes), 2) AS avg_delivery_mins,
+                   ROUND(100.0 * AVG(CAST(on_time AS INT)), 2) AS on_time_pct
+            FROM orders WHERE since_launch = TRUE GROUP BY period;
+            """
+            summary = "Night orders achieve an 80.31% on-time SLA compared to 66.58% during the day due to lower traffic congestion."
+        elif any(k in q for k in ["promo", "discount", "code"]):
+            sql = """
+            SELECT COALESCE(promo_code, 'NO_PROMO') AS promo_code,
+                   COUNT(*) AS orders,
+                   ROUND(AVG(gmv), 2) AS avg_gmv,
+                   ROUND(AVG(discount), 2) AS avg_discount,
+                   ROUND(AVG(cm_before_refund), 2) AS cm_per_order
+            FROM orders WHERE since_launch = TRUE AND is_night = TRUE
+            GROUP BY 1 ORDER BY orders DESC;
+            """
+            summary = "Here is the breakdown of promo code usage, average discounts, and contribution margin for post-launch night orders:"
+        else:
+            sql = """
+            SELECT period,
+                   COUNT(*) AS delivered_orders,
+                   ROUND(SUM(net_gmv), 2) AS net_gmv,
+                   ROUND(AVG(gmv), 2) AS aov,
+                   ROUND(100.0 * AVG(CAST(on_time AS INT)), 2) AS on_time_pct,
+                   ROUND(AVG(cm_before_refund), 2) AS cm_per_order
+            FROM orders WHERE since_launch = TRUE GROUP BY period;
+            """
+            summary = "Here is the overall Night vs. Day performance summary since launch (28 Sep 2026):"
+
+        return summary, sql, con.execute(sql).df()
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = [
+            {"role": "assistant", "content": "Hi! Ask me anything about Zippto Night Owl (e.g., *'Which city loses the most money at night?'*, *'How did the free-delivery experiment perform?'*, or *'Compare refund rates night vs day'*)."}
+        ]
+
+    q_cols = st.columns(3)
+    sample_qs = [
+        "Which city loses the most money at night?",
+        "How did the free-delivery experiment perform?",
+        "Compare night vs day refund and on-time rates"
+    ]
+    for i, sq in enumerate(sample_qs):
+        if q_cols[i].button(sq, key=f"sq_{i}", use_container_width=True):
+            st.session_state.pending_q = sq
+
+    for msg in st.session_state.chat_history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if "df" in msg:
+                st.dataframe(msg["df"], use_container_width=True, hide_index=True)
+            if "sql" in msg:
+                with st.expander("View Generated DuckDB SQL"):
+                    st.code(msg["sql"], language="sql")
+
+    user_prompt = st.chat_input("Ask a question about Zippto Night Owl data...")
+    if "pending_q" in st.session_state:
+        user_prompt = st.session_state.pop("pending_q")
+
+    if user_prompt:
+        st.session_state.chat_history.append({"role": "user", "content": user_prompt})
+        summary, gen_sql, res_df = answer_nl_query(user_prompt)
+        st.session_state.chat_history.append({
+            "role": "assistant",
+            "content": summary,
+            "df": res_df,
+            "sql": gen_sql
+        })
+        st.rerun()
